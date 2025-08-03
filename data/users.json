@@ -1,0 +1,20 @@
+[
+  {
+    "user_id": "U1ZCnNPL7tCgu9wYObyzJw",
+    "username": "demo_user1",
+    "email": "user1@oregonstate.edu",
+    "password_hash": "$2b$12$/7IBu7HwyhhlD1uUqPWBce1uLF8loFlSuV9THfTpt7IEhhzWSAwH6",
+    "created_at": "2025-08-03T22:11:38.429379",
+    "failed_attempts": 0,
+    "locked_until": null
+  },
+  {
+    "user_id": "N2q_9qPpQ_O8WjlM1muJKw",
+    "username": "demo_user2",
+    "email": "user2@oregonstate.edu",
+    "password_hash": "$2b$12$T34oITKoNYuQSvwtDQvR9eXUbQ5EvQQ3NsrwG86fJtRhnQBpTlaUS",
+    "created_at": "2025-08-03T22:12:20.171612",
+    "failed_attempts": 0,
+    "locked_until": null
+  }
+]

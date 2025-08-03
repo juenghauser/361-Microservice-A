@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<!--
+====================================================================================
+test_specification_UI.html - Interactive Web Testing Interface
+====================================================================================
+
+Course: CS361
+Author: Justin Enghauser
+
+Purpose:
+  - Provides interactive web-based testing interface for the authorization service
+  - Demonstrates all API endpoints with real-time request/response display
+  - Includes professional UI for testing user registration, authentication, and token management
+  - Shows proper API integration patterns for web applications
+
+Features:
+  - Interactive forms for all API endpoints (register, authenticate, validate-token, etc.)
+  - Real-time display of HTTP requests and JSON responses
+  - Automatic token management and form pre-filling
+  - Professional responsive design using Tailwind CSS
+  - CORS-enabled communication with Flask backend
+
+Usage:
+  1. Start the Flask service: python run.py (runs on port 7005)
+  2. Open this HTML file in a web browser
+  3. Test all endpoints through the interactive interface
+
+Requirements:
+  - Flask service running on http://localhost:7005
+  - Modern web browser with JavaScript enabled
+  - CORS enabled on the Flask service (already configured)
+
+====================================================================================
+-->
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Web Service Demo: Sign-up & Auth</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom styles for Inter font and general layout */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start; /* Align to top for better content flow */
+            min-height: 100vh;
+            padding: 2rem;
+            box-sizing: border-box;
+        }
+        .container {
+            background-color: #ffffff;
+            padding: 2.5rem;
+            border-radius: 1rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            width: 100%;
+            max-width: 900px;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+        }
+        @media (min-width: 768px) {
+            .container {
+                grid-template-columns: 1fr 1fr; /* Two columns on medium screens and up */
+            }
+        }
+        .input-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #374151;
+        }
+        .input-group input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #d1d5db;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            color: #374151;
+            box-sizing: border-box; /* Include padding in width */
+        }
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s ease-in-out, transform 0.1s ease-in-out;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            border: none;
+        }
+        .btn-primary {
+            background-color: #4f46e5;
+            color: #ffffff;
+        }
+        .btn-primary:hover {
+            background-color: #4338ca;
+            transform: translateY(-1px);
+        }
+        .btn-secondary {
+            background-color: #6b7280;
+            color: #ffffff;
+        }
+        .btn-secondary:hover {
+            background-color: #4b5563;
+            transform: translateY(-1px);
+        }
+        .result-box, .code-textarea { /* Added .code-textarea */
+            background-color: #1f2937; /* Dark background for code/json */
+            color: #f9fafb;
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, 'Courier New', Courier, monospace; /* Added 'Courier New' */
+            font-size: 0.875rem;
+            overflow-x: auto;
+            white-space: pre-wrap; /* Preserve whitespace and wrap text */
+            word-break: break-all; /* Break long words */
+            min-height: 100px;
+            max-height: 800px;
+            resize: vertical; /* Allow vertical resizing */
+        }
+        .code-textarea {
+            width: 100%;
+            box-sizing: border-box; /* Include padding and border in element's total width and height */
+            border: 1px solid #374151; /* Darker border for textareas */
+            margin-top: 1rem; /* Spacing between elements */
+            min-height: 150px; /* Smaller min-height for individual boxes */
+            max-height: 400px;
+        }
+        h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        .form-section {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+        .button-group {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap; /* Allow buttons to wrap on smaller screens */
+            justify-content: center;
+        }
+        .password-container {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        .password-toggle {
+            position: absolute;
+            right: 0.75rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #6b7280;
+            font-size: 0.875rem;
+            padding: 0.25rem;
+            user-select: none;
+        }
+        .password-toggle:hover {
+            color: #374151;
+        }
+        .collapsible-section {
+            border: 1px solid #e5e7eb;
+            border-radius: 0.5rem;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 1.5rem;
+            background-color: #f9fafb;
+            cursor: pointer;
+            user-select: none;
+            border-bottom: 1px solid #e5e7eb;
+            transition: background-color 0.2s ease;
+        }
+        .section-header:hover {
+            background-color: #f3f4f6;
+        }
+        .section-header.collapsed {
+            border-bottom: none;
+        }
+        .collapse-icon {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #6b7280;
+            transition: transform 0.3s ease;
+        }
+        .collapse-icon.expanded {
+            transform: rotate(180deg);
+        }
+        .section-content {
+            padding: 1.5rem;
+            background-color: #f9fafb;
+            transition: max-height 0.3s ease, opacity 0.3s ease;
+            overflow: hidden;
+        }
+        .section-content.collapsed {
+            max-height: 0;
+            padding: 0 1.5rem;
+            opacity: 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="form-section">
+            <h3 class="section-title text-center">Web Service Demonstration</h3>
+
+            <!-- Registration Section -->
+            <div class="collapsible-section">
+                <div class="section-header" onclick="toggleSection(this)">
+                    <h3 class="section-title" style="margin-bottom: 0; padding-bottom: 0; border-bottom: none;">User Registration</h3>
+                    <span class="collapse-icon expanded">▼</span>
+                </div>
+                <div class="section-content">
+                    <p class="text-sm text-gray-600 mb-4">Registers a new user in the system.</p>
+                    <div class="input-group mb-4">
+                        <label for="regUsername">Username:</label>
+                        <input type="text" id="regUsername" class="focus:ring-indigo-500 focus:border-indigo-500">
+                    </div>
+                    <div class="input-group mb-4">
+                        <label for="regPassword">Password:</label>
+                        <div class="password-container">
+                            <input type="password" id="regPassword" class="focus:ring-indigo-500 focus:border-indigo-500" style="padding-right: 3rem;">
+                            <button type="button" class="password-toggle" onclick="togglePassword('regPassword', this)">Show</button>
+                        </div>
+                    </div>
+                    <div class="input-group mb-6">
+                        <label for="regEmail">Email:</label>
+                        <input type="email" id="regEmail" class="focus:ring-indigo-500 focus:border-indigo-500">
+                    </div>
+                    <button id="registerBtn" class="btn btn-primary w-full">Register User</button>
+                </div>
+            </div>
+
+            <!-- List Users Section -->
+            <div class="collapsible-section">
+                <div class="section-header" onclick="toggleSection(this)">
+                    <h3 class="section-title" style="margin-bottom: 0; padding-bottom: 0; border-bottom: none;">List All Users</h3>
+                    <span class="collapse-icon expanded">▼</span>
+                </div>
+                <div class="section-content">
+                    <p class="text-sm text-gray-600 mb-4">Fetches a list of all registered users. In a real app, this would typically require admin privileges.</p>
+                    <button id="listUsersBtn" class="btn btn-primary w-full">List Users</button>
+                </div>
+            </div>
+
+            <!-- Authentication Section -->
+            <div class="collapsible-section">
+                <div class="section-header" onclick="toggleSection(this)">
+                    <h3 class="section-title" style="margin-bottom: 0; padding-bottom: 0; border-bottom: none;">User Authentication</h3>
+                    <span class="collapse-icon expanded">▼</span>
+                </div>
+                <div class="section-content">
+                    <p class="text-sm text-gray-600 mb-4">Provides user authentication functionality.</p>
+                    <div class="input-group mb-4">
+                        <label for="authUsername">Username:</label>
+                        <input type="text" id="authUsername" class="focus:ring-indigo-500 focus:border-indigo-500">
+                    </div>
+                    <div class="input-group mb-6">
+                        <label for="authPassword">Password:</label>
+                        <div class="password-container">
+                            <input type="password" id="authPassword" class="focus:ring-indigo-500 focus:border-indigo-500" style="padding-right: 3rem;">
+                            <button type="button" class="password-toggle" onclick="togglePassword('authPassword', this)">Show</button>
+                        </div>
+                    </div>
+                    <button id="authenticateBtn" class="btn btn-primary w-full">Authenticate User</button>
+                </div>
+            </div>
+
+            <!-- Token Management Section -->
+            <div class="collapsible-section">
+                <div class="section-header" onclick="toggleSection(this)">
+                    <h3 class="section-title" style="margin-bottom: 0; padding-bottom: 0; border-bottom: none;">Token Management</h3>
+                    <span class="collapse-icon expanded">▼</span>
+                </div>
+                <div class="section-content">
+                    <p class="text-sm text-gray-600 mb-4">Allows management of user authentication tokens.</p>
+                    <div class="input-group mb-6">
+                        <label for="tokenInput">Auth Token:</label>
+                        <input type="text" id="tokenInput" class="focus:ring-indigo-500 focus:border-indigo-500" placeholder="Paste token here...">
+                    </div>
+                    <div class="button-group">
+                        <button id="validateTokenBtn" class="btn btn-secondary flex-grow">Validate Token</button>
+                        <button id="revokeTokenBtn" class="btn btn-secondary flex-grow">Revoke Token</button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Request/Response Display -->
+        <div class="result-section">
+            <h3 class="section-title text-center">Requests & Responses</h3>
+            <pre id="InstructionDisplay" class="result-box">
+Welcome to the Web Service Demo!
+Interact with the forms on the left to see requests and responses in the boxes below.
+
+** IMPORTANT: This page expects a backend service running at http://localhost:7005 **
+Without the backend, these calls will fail with network errors.
+            </pre>
+
+            <h3 class="section-title text-center mt-8">Latest Request</h3>
+            <textarea id="currentRequestDisplay" class="code-textarea" readonly></textarea>
+
+            <h3 class="section-title text-center mt-8">Latest Response</h3>
+            <textarea id="currentResponseDisplay" class="code-textarea" readonly></textarea>
+
+            <br /><br />
+            <h3 class="section-title text-center">Request & Response Log</h3>
+            <pre id="resultDisplay" class="result-box">
+Running Request and Response Log...
+
+            </pre>
+
+        </div>
+    </div>
+
+    <script>
+        // --- Password Toggle Functionality ---
+        function togglePassword(inputId, button) {
+            const input = document.getElementById(inputId);
+            
+            if (input.type === 'password') {
+                input.type = 'text';
+                button.textContent = 'Hide';
+            } else {
+                input.type = 'password';
+                button.textContent = 'Show';
+            }
+        }
+
+        function toggleSection(header) {
+            const section = header.parentElement;
+            const content = section.querySelector('.section-content');
+            const icon = header.querySelector('.collapse-icon');
+            
+            if (content.style.maxHeight && content.style.maxHeight !== '0px') {
+                // Collapse
+                content.style.maxHeight = '0px';
+                icon.textContent = '▶';
+                icon.classList.remove('expanded');
+                icon.classList.add('collapsed');
+            } else {
+                // Expand
+                content.style.maxHeight = content.scrollHeight + 'px';
+                icon.textContent = '▼';
+                icon.classList.remove('collapsed');
+                icon.classList.add('expanded');
+            }
+        }
+
+        // --- Backend Service URL ---
+        const BASE_URL = 'http://localhost:7005';
+
+        // --- Helper for UI Display ---
+        const resultDisplay = document.getElementById('resultDisplay');
+        const currentRequestDisplay = document.getElementById('currentRequestDisplay');
+        const currentResponseDisplay = document.getElementById('currentResponseDisplay');
+
+        /**
+         * Displays the request and response in the result box and separate textareas.
+         * @param {string} request - The simulated request string.
+         * @param {object} response - The simulated response object.
+         */
+        function displayResult(request, response) {
+            const now = new Date().toLocaleTimeString();
+            const logEntry = `--- ${now} ---\nRequest:\n${request}\n\nResponse:\n${JSON.stringify(response, null, 2)}\n\n`;
+
+            // Update the log (existing functionality)
+            resultDisplay.textContent = logEntry + resultDisplay.textContent;
+
+            // Update the current request/response displays (new functionality)
+            currentRequestDisplay.value = request;
+            currentResponseDisplay.value = JSON.stringify(response, null, 2);
+        }
+
+        // --- Web Service Functions (now making actual API calls) ---
+
+        /**
+         * Makes an API call to register a user.
+         * @param {string} username
+         * @param {string} password
+         * @param {string} email
+         * @returns {Promise<object>} A promise that resolves to the response object from the backend.
+         */
+        async function registerUser(username, password, email) {
+            try {
+                const response = await fetch(`${BASE_URL}/register`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ username, password, email })
+                });
+                return await response.json(); // Assuming the backend returns JSON
+            } catch (error) {
+                console.error("Error during registration:", error);
+                return { success: false, message: `Network error or backend not reachable: ${error.message}` };
+            }
+        }
+
+        /**
+         * Makes an API call to authenticate a user.
+         * @param {string} username
+         * @param {string} password
+         * @returns {Promise<object>} A promise that resolves to the response object from the backend.
+         */
+        async function authenticateUser(username, password) {
+            try {
+                const response = await fetch(`${BASE_URL}/authenticate`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ username, password })
+                });
+                return await response.json(); // Assuming the backend returns JSON with a token
+            } catch (error) {
+                    console.error("Error during authentication:", error);
+                    return { success: false, message: `Network error or backend not reachable: ${error.message}` };
+            }
+        }
+
+        /**
+         * Makes an API call to validate an authentication token.
+         * @param {string} token
+         * @returns {Promise<object>} A promise that resolves to the response object from the backend.
+         */
+        async function validateAuthToken(token) {
+            try {
+                const response = await fetch(`${BASE_URL}/validate-token`, {
+                    method: 'POST', // Using POST to send token in body, could also be GET with token in headers/query
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ token })
+                });
+                return await response.json(); // Assuming the backend returns JSON
+            } catch (error) {
+                console.error("Error during token validation:", error);
+                return { success: false, message: `Network error or backend not reachable: ${error.message}` };
+            }
+        }
+
+        /**
+         * Makes an API call to revoke an authentication token (logout).
+         * @param {string} token
+         * @returns {Promise<object>} A promise that resolves to the response object from the backend.
+         */
+        async function revokeAuthToken(token) {
+            try {
+                const response = await fetch(`${BASE_URL}/revoke-token`, {
+                    method: 'POST', // Using POST to send token in body
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ token })
+                });
+                return await response.json(); // Assuming the backend returns JSON
+            } catch (error) {
+                console.error("Error during token revocation:", error);
+                return { success: false, message: `Network error or backend not reachable: ${error.message}` };
+            }
+        }
+
+        /**
+         * Makes an API call to list all registered users.
+         * @returns {Promise<object>} A promise that resolves to the response object from the backend.
+         */
+        async function listUsers() {
+            try {
+                // For demonstration, we'll use GET. In a real app, this might require a token
+                // in headers or a POST request if sensitive data is involved in the request.
+                const response = await fetch(`${BASE_URL}/users`, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json'
+                        // If token is required for this endpoint:
+                        // 'Authorization': `Bearer ${document.getElementById('tokenInput').value.trim()}`
+                    }
+                });
+                return await response.json(); // Assuming the backend returns JSON with a list of users
+            } catch (error) {
+                console.error("Error listing users:", error);
+                return { success: false, message: `Network error or backend not reachable: ${error.message}` };
+            }
+        }
+
+        // --- Event Listeners ---
+        document.addEventListener('DOMContentLoaded', () => {
+            // Register Button
+            document.getElementById('registerBtn').addEventListener('click', async () => {
+                const username = document.getElementById('regUsername').value.trim();
+                const password = document.getElementById('regPassword').value.trim();
+                const email = document.getElementById('regEmail').value.trim();
+
+                const request = `Action: Register User\nURL: ${BASE_URL}/register\nMethod: POST\nBody: ${JSON.stringify({ username, password: "[HIDDEN]", email }, null, 2)}`;
+                const response = await registerUser(username, password, email);
+                displayResult(request, response);
+            });
+
+            // Authenticate Button
+            document.getElementById('authenticateBtn').addEventListener('click', async () => {
+                const username = document.getElementById('authUsername').value.trim();
+                const password = document.getElementById('authPassword').value.trim();
+
+                const request = `Action: Authenticate User\nURL: ${BASE_URL}/authenticate\nMethod: POST\nBody: ${JSON.stringify({ username, password: "[HIDDEN]" }, null, 2)}`;
+                const response = await authenticateUser(username, password);
+                displayResult(request, response);
+                if (response.success && response.token) {
+                    document.getElementById('tokenInput').value = response.token; // Auto-fill token for convenience
+                }
+            });
+
+            // Validate Token Button
+            document.getElementById('validateTokenBtn').addEventListener('click', async () => {
+                const token = document.getElementById('tokenInput').value.trim();
+                const request = `Action: Validate Token\nURL: ${BASE_URL}/validate-token\nMethod: POST\nBody: ${JSON.stringify({ token }, null, 2)}`;
+                const response = await validateAuthToken(token);
+                displayResult(request, response);
+            });
+
+            // Revoke Token Button
+            document.getElementById('revokeTokenBtn').addEventListener('click', async () => {
+                const token = document.getElementById('tokenInput').value.trim();
+                const request = `Action: Revoke Token\nURL: ${BASE_URL}/revoke-token\nMethod: POST\nBody: ${JSON.stringify({ token }, null, 2)}`;
+                const response = await revokeAuthToken(token);
+                displayResult(request, response);
+            });
+
+            // List Users Button
+            document.getElementById('listUsersBtn').addEventListener('click', async () => {
+                const request = `Action: List Users\nURL: ${BASE_URL}/users\nMethod: GET`;
+                const response = await listUsers();
+                displayResult(request, response);
+            });
+        });
+    </script>
+</body>
+</html>
